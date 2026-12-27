@@ -202,6 +202,7 @@ function FarmerRecordView({ theme, toggleTheme }) {
           toggleTheme={toggleTheme}
           className="theme-toggle-corner"
         />
+        <PrintLogo />
         <h1>Irrigation Register</h1>
         <p>Enter Your Mobile Number/Print Your Records</p>
         <div className="farmer-view-search">
