@@ -826,7 +826,6 @@ function AdminApp({ auth, onLogout, theme, toggleTheme }) {
     <div className="app">
       <header className="app-header no-print">
         <div className="app-header-top">
-          <PrintLogo />
           <h1>Irrigation Register</h1>
           <div className="header-user">
             <span>
