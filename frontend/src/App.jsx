@@ -202,18 +202,18 @@ function FarmerRecordView({ theme, toggleTheme }) {
           toggleTheme={toggleTheme}
           className="theme-toggle-corner"
         />
-        <h1>सिंचाई पंप रजिस्टर</h1>
-        <p>अपना मोबाइल नंबर डालकर अपना रिकॉर्ड देखें / प्रिंट करें</p>
+        <h1>Irrigation Register</h1>
+        <p>Enter Your Mobile Number/Print Your Records</p>
         <div className="farmer-view-search">
           <input
             type="tel"
-            placeholder="मोबाइल नंबर"
+            placeholder="Mobile Number"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleLookup()}
           />
           <button onClick={handleLookup} disabled={loading}>
-            {loading ? "खोज रहे हैं..." : "रिकॉर्ड देखें"}
+            {loading ? "Searching..." : "See Records"}
           </button>
         </div>
         {error && <p className="farmer-view-error">{error}</p>}
@@ -826,6 +826,7 @@ function AdminApp({ auth, onLogout, theme, toggleTheme }) {
     <div className="app">
       <header className="app-header no-print">
         <div className="app-header-top">
+          <PrintLogo />
           <h1>Irrigation Register</h1>
           <div className="header-user">
             <span>
