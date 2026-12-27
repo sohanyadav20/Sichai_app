@@ -377,7 +377,9 @@ function AdminGate({ theme, toggleTheme }) {
           className="theme-toggle-corner"
         />
         <div className="login-card-header">
-          <div className="login-avatar">👤</div>
+          <div className="login-avatar">
+            <PrintLogo />
+          </div>
           <h1>Irrigation Register</h1>
           <p>Welcome To Admin Panel</p>
         </div>
