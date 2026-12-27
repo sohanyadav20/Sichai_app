@@ -34,6 +34,7 @@ import {
   SummaryBar,
   RANGE_LABELS,
 } from "./components/EntryTables";
+import PrintLogo from "./components/PrintLogo";
 import RatesView from "./views/RatesView";
 import ReportsView from "./views/ReportsView";
 import BackupView from "./views/BackupView";
@@ -46,14 +47,13 @@ const CROPS = [
   "गन्ना",
   "चरी",
   "सरसो",
+  "पलेवा",
+  "पिछला",
   "सब्जी",
   "आलु",
   "घास",
   "लहसुन",
   "प्याज",
-  "चना",
-  "पलेवा",
-  "पिछला",
   "अन्य",
 ];
 
@@ -71,19 +71,19 @@ const makeBlankEntry = (rate) => ({
 
 // Upar wali navigation (admin panel ke tabs)
 const NAV = [
-  { key: "farmers", label: "👥 Farmer" },
-  { key: "dashboard", label: "📊 Dashboard" },
-  { key: "reports", label: "📈 Report" },
-  { key: "rates", label: "💰 Rate" },
-  { key: "backup", label: "🗄️ Backup" },
-  { key: "users", label: "👤 User" },
+  { key: "farmers", label: "👥 किसान" },
+  { key: "dashboard", label: "📊 डैशबोर्ड" },
+  { key: "reports", label: "📈 रिपोर्ट" },
+  { key: "rates", label: "💰 रेट" },
+  { key: "backup", label: "🗄️ बैकअप" },
+  { key: "users", label: "👤 यूज़र" },
 ];
 
 // Farmer ke phone number se WhatsApp reminder link banao (Indian number assume kiya)
 function buildWhatsAppLink(phone, name, due) {
   const digits = (phone || "").replace(/\D/g, "");
   const withCountryCode = digits.length === 10 ? `91${digits}` : digits;
-  const message = `${name} आपका सिंचाई का बकाया ₹${due.toFixed(
+  const message = `${name} जी, आपका सिंचाई का बकाया ₹${due.toFixed(
     2,
   )} है। कृपया जल्द भुगतान करें। धन्यवाद। -सोहन यादव`;
   return `https://wa.me/${withCountryCode}?text=${encodeURIComponent(message)}`;
@@ -95,7 +95,7 @@ function buildSmsLink(phone, name, due) {
   const digits = (phone || "").replace(/\D/g, "");
   const withCountryCode =
     digits.length === 10 ? `+91${digits}` : digits ? `+${digits}` : "";
-  const message = `${name} आपका सिंचाई का बकाया ₹${due.toFixed(
+  const message = `${name} जी, आपका सिंचाई का बकाया ₹${due.toFixed(
     2,
   )} है। कृपया जल्द भुगतान करें। धन्यवाद। -सोहन यादव`;
   // iPhone aur Android me "body=" ke pehle alag symbol chahiye hota hai
@@ -145,9 +145,9 @@ function ThemeToggle({ theme, toggleTheme, className = "" }) {
     <button
       className={`theme-toggle ${className}`}
       onClick={toggleTheme}
-      title="Change Theme"
+      title="थीम बदलें"
     >
-      {theme === "dark" ? "☀️ Light" : "🌙 Dark"}
+      {theme === "dark" ? "☀️ लाइट" : "🌙 डार्क"}
     </button>
   );
 }
@@ -213,7 +213,7 @@ function FarmerRecordView({ theme, toggleTheme }) {
             onKeyDown={(e) => e.key === "Enter" && handleLookup()}
           />
           <button onClick={handleLookup} disabled={loading}>
-            {loading ? "Loading..." : "रिकॉर्ड देखें"}
+            {loading ? "खोज रहे हैं..." : "रिकॉर्ड देखें"}
           </button>
         </div>
         {error && <p className="farmer-view-error">{error}</p>}
@@ -223,8 +223,13 @@ function FarmerRecordView({ theme, toggleTheme }) {
         <div className="farmer-view-report">
           <div className="no-print">
             <button className="print-btn" onClick={() => window.print()}>
-              🖨️ Print
+              🖨️ प्रिंट करें
             </button>
+          </div>
+
+          <div className="print-only-header">
+            <PrintLogo />
+            <h1>सिचाई विवरण</h1>
           </div>
 
           <h2>{farmer.name}</h2>
@@ -339,9 +344,7 @@ function AdminGate({ theme, toggleTheme }) {
       setPassword("");
       setAuth(saved);
     } catch (err) {
-      setError(
-        err.response?.data?.error || "incorrect userid or password! Try again",
-      );
+      setError(err.response?.data?.error || "Don't loging Try again!");
     } finally {
       setLoading(false);
     }
@@ -375,7 +378,7 @@ function AdminGate({ theme, toggleTheme }) {
         />
         <div className="login-card-header">
           <div className="login-avatar">👤</div>
-          <h1>Irrigation Register</h1>
+          <h1>IRRIGATION REGISTER</h1>
           <p>Welcome To Admin Panel</p>
         </div>
 
@@ -401,7 +404,7 @@ function AdminGate({ theme, toggleTheme }) {
               <span className="input-icon">🔒</span>
               <input
                 type={showPassword ? "text" : "password"}
-                placeholder="Enter Your Paasword"
+                placeholder="Enter Your Password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleLogin()}
@@ -555,8 +558,28 @@ function AdminApp({ auth, onLogout, theme, toggleTheme }) {
   // printMode set hote hi (render ke baad) print dialog kholo
   useEffect(() => {
     if (!printMode) return;
-    const t = setTimeout(() => window.print(), 60);
-    return () => clearTimeout(t);
+    let done = false;
+    const go = () => {
+      if (!done) {
+        done = true;
+        window.print();
+      }
+    };
+    const t = setTimeout(() => {
+      // logo abhi load ho raha ho to uska intezaar karo (warna print me logo khaali reh sakta hai)
+      const img = document.querySelector(".print-report .print-logo");
+      if (img && !img.complete) {
+        img.addEventListener("load", go, { once: true });
+        img.addEventListener("error", go, { once: true });
+        setTimeout(go, 3000);
+      } else {
+        go();
+      }
+    }, 60);
+    return () => {
+      done = true;
+      clearTimeout(t);
+    };
   }, [printMode]);
 
   // Print dialog band hote hi (chhapo ya cancel karo) print-wala block hata do
@@ -803,11 +826,11 @@ function AdminApp({ auth, onLogout, theme, toggleTheme }) {
     <div className="app">
       <header className="app-header no-print">
         <div className="app-header-top">
-          <h1>Irrigation Register</h1>
+          <h1>IRRIGATION REGISTER</h1>
           <div className="header-user">
             <span>
               👤 {auth.username}
-              {auth.role === "Owner" ? " (मालिक)" : ""}
+              {auth.role === "owner" ? " (मालिक)" : ""}
             </span>
             <ThemeToggle theme={theme} toggleTheme={toggleTheme} />
             <button className="logout-btn" onClick={onLogout}>
@@ -938,8 +961,8 @@ function AdminApp({ auth, onLogout, theme, toggleTheme }) {
             <UsersView auth={auth} />
           ) : view === "dashboard" ? (
             <div className="dashboard">
-              <h2>📊 Dashboard - In one view</h2>
-              {dashboardLoading && <p>Loading...</p>}
+              <h2>📊 Dashboard - All Dues in one view</h2>
+              {dashboardLoading && <p>Loding...</p>}
               {dashboard && (
                 <>
                   <div className="dashboard-totals">
@@ -1090,6 +1113,7 @@ function AdminApp({ auth, onLogout, theme, toggleTheme }) {
               {printMode === "full" && (
                 <div className="print-report">
                   <div className="print-only-header">
+                    <PrintLogo />
                     <h1>Irrigation Details</h1>
                     <h1>सिचाई विवरण</h1>
                     <h2>{activeFarmer.name}</h2>
@@ -1146,6 +1170,7 @@ function AdminApp({ auth, onLogout, theme, toggleTheme }) {
               {printMode === "range" && (
                 <div className="print-report">
                   <div className="print-only-header">
+                    <PrintLogo />
                     <h1>Irrigation Details</h1>
                     <h1>सिचाई विवरण</h1>
                     <h2>{activeFarmer.name}</h2>
@@ -1364,7 +1389,7 @@ function AdminApp({ auth, onLogout, theme, toggleTheme }) {
               </div>
 
               <div className="card no-print">
-                <h3>सिंचाई रिकॉर्ड</h3>
+                <h3>सिंचाई रिकॉर्ड (स्क्रीन व्यू)</h3>
                 <div className="date-filter-row no-print">
                   <button
                     className={
@@ -1433,7 +1458,7 @@ function AdminApp({ auth, onLogout, theme, toggleTheme }) {
               </div>
 
               <div className="card no-print">
-                <h3>ईख पेराई रिकॉर्ड</h3>
+                <h3>ईख पेराई रिकॉर्ड (स्क्रीन व्यू)</h3>
                 {datePreset !== "all" && (
                   <p className="hint">
                     ऊपर चुनी हुई अवधि के हिसाब से दिखा रहे हैं।

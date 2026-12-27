@@ -841,6 +841,14 @@ td.empty {
   display: none;
 }
 
+/* Print ke sabse upar wala logo */
+.print-logo {
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 8px;
+}
+
 /* Print time par sirf farmer ka record dikhega, baaki (buttons, search box, sidebar, forms) hide */
 @media print {
   .no-print {
