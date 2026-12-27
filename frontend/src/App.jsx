@@ -230,6 +230,7 @@ function FarmerRecordView({ theme, toggleTheme }) {
 
           <div className="print-only-header">
             <PrintLogo />
+            <h1>Irrigation Details</h1>
             <h1>सिचाई विवरण</h1>
           </div>
 
