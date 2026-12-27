@@ -71,12 +71,12 @@ const makeBlankEntry = (rate) => ({
 
 // Upar wali navigation (admin panel ke tabs)
 const NAV = [
-  { key: "farmers", label: "👥 किसान" },
-  { key: "dashboard", label: "📊 डैशबोर्ड" },
-  { key: "reports", label: "📈 रिपोर्ट" },
-  { key: "rates", label: "💰 रेट" },
-  { key: "backup", label: "🗄️ बैकअप" },
-  { key: "users", label: "👤 यूज़र" },
+  { key: "farmers", label: "👥 Farmers" },
+  { key: "dashboard", label: "📊 Dashboard" },
+  { key: "reports", label: "📈 Report" },
+  { key: "rates", label: "💰 Rate" },
+  { key: "backup", label: "🗄️ Backup" },
+  { key: "users", label: "👤 User" },
 ];
 
 // Farmer ke phone number se WhatsApp reminder link banao (Indian number assume kiya)
@@ -147,7 +147,7 @@ function ThemeToggle({ theme, toggleTheme, className = "" }) {
       onClick={toggleTheme}
       title="थीम बदलें"
     >
-      {theme === "dark" ? "☀️ लाइट" : "🌙 डार्क"}
+      {theme === "dark" ? "☀️ Light" : "🌙 Dark"}
     </button>
   );
 }
@@ -378,7 +378,7 @@ function AdminGate({ theme, toggleTheme }) {
         />
         <div className="login-card-header">
           <div className="login-avatar">👤</div>
-          <h1>IRRIGATION REGISTER</h1>
+          <h1>Irrigation Register</h1>
           <p>Welcome To Admin Panel</p>
         </div>
 
@@ -826,11 +826,11 @@ function AdminApp({ auth, onLogout, theme, toggleTheme }) {
     <div className="app">
       <header className="app-header no-print">
         <div className="app-header-top">
-          <h1>IRRIGATION REGISTER</h1>
+          <h1>Irrigation Register</h1>
           <div className="header-user">
             <span>
               👤 {auth.username}
-              {auth.role === "owner" ? " (मालिक)" : ""}
+              {auth.role === "owner"}
             </span>
             <ThemeToggle theme={theme} toggleTheme={toggleTheme} />
             <button className="logout-btn" onClick={onLogout}>
@@ -857,7 +857,7 @@ function AdminApp({ auth, onLogout, theme, toggleTheme }) {
         {/* Left: Farmer list (sirf "किसान" tab me) */}
         {view === "farmers" && (
           <aside className="sidebar no-print">
-            <h2>किसान सूची</h2>
+            <h2>Farmers List</h2>
             <div
               className="add-row"
               style={{ flexDirection: "column", gap: "6px" }}
